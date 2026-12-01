@@ -12,13 +12,15 @@ function PostInput() {
     const title = formData.get('title')
     const body = formData.get('body')
 
-    fetch('http://localhost:3001', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ title, body }),
-    })
+    if (title != '' && body != '') {
+      fetch('http://localhost:3001', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ title, body }),
+      })
+    }
   }
   return (
     <section className="flex-1 border-r-2 flex flex-col justify-center items-center border-b-gray-500 bg-amber-50">
