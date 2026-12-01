@@ -23,22 +23,40 @@ function PostInput() {
   return (
     <section className="flex-1 border-r-2 flex flex-col border-b-gray-500 bg-amber-50">
       <h2>Post input</h2>
-      <div className="items-center justify-center">
+      <div className="flex items-center justify-center border-2 rounded-2xl p-10 w-1/2">
         <form
           id="post-form"
           method="post"
           onSubmit={handleFormSubmission}
           ref={formRef}
+          className="flex flex-col gap-5"
         >
-          <div>
+          <div className="flex flex-col gap-1">
             <label htmlFor="title">title</label>
-            <input name="title" type="text" placeholder="Add a title" />
+            <input
+              name="title"
+              type="text"
+              placeholder="Add a title"
+              className="focus:outline-none"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="body">body</label>
+            <input
+              name="body"
+              type="text"
+              placeholder="Add a body"
+              className="focus:outline-none"
+            />
           </div>
           <div>
-            <label htmlFor="body">body</label>
-            <input name="body" type="text" placeholder="Add a body" />
+            <button
+              type="submit"
+              className="border-2 rounded-xl p-1.5 bg-amber-100 hover:bg-amber-50 hover:cursor-pointer"
+            >
+              Submit
+            </button>
           </div>
-          <button type="submit">Submit</button>
         </form>
       </div>
     </section>
