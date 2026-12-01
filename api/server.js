@@ -23,6 +23,23 @@ app.get('/', async (req, res) => {
   }
 })
 
+app.post('/', async (req, res) => {
+  try {
+    const { title, body } = req.body
+
+    const result = await db.execute({
+      sql: `INSERT INTO posts (title, body) VALUES(?,?)
+      RETURNING id, title, body`,
+      args: [title, body],
+    })
+
+    res.status(201).json({ message: result })
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Database query failed' })
+  }
+})
+
 app.listen(PORT, () => {
   console.log(`server running on port ${PORT}`)
 })
