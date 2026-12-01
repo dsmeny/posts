@@ -21,7 +21,7 @@ function PostInput() {
     })
   }
   return (
-    <section className="flex-1 border-r-2 flex flex-col border-b-gray-500 bg-amber-50">
+    <section className="flex-1 border-r-2 flex flex-col justify-center items-center border-b-gray-500 bg-amber-50">
       <h2>Post input</h2>
       <div className="flex items-center justify-center border-2 rounded-2xl p-10 w-1/2">
         <form
@@ -42,17 +42,18 @@ function PostInput() {
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="body">body</label>
-            <input
+            <textarea
               name="body"
-              type="text"
+              rows={8}
+              cols={40}
               placeholder="Add a body"
-              className="focus:outline-none"
+              className="focus:outline-none border-gray-400 border-1 p-1"
             />
           </div>
           <div>
             <button
               type="submit"
-              className="border-2 rounded-xl p-1.5 bg-amber-100 hover:bg-amber-50 hover:cursor-pointer"
+              className="border-gray-400  border-1 rounded-xl p-1.5  hover:border-gray-700 hover:cursor-pointer"
             >
               Submit
             </button>
