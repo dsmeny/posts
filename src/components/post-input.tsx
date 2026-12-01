@@ -24,8 +24,8 @@ function PostInput() {
   }
   return (
     <section className="flex-1 border-r-2 flex flex-col justify-center items-center border-b-gray-500 bg-amber-50">
-      <h2>Post input</h2>
-      <div className="flex items-center justify-center border-2 rounded-2xl p-10 w-1/2">
+      <h2>Add a post</h2>
+      <div className="flex items-center justify-center border-gray-400 border rounded-2xl p-10 w-1/2">
         <form
           id="post-form"
           method="post"
@@ -49,13 +49,13 @@ function PostInput() {
               rows={8}
               cols={40}
               placeholder="Add a body"
-              className="focus:outline-none border-gray-400 border-1 p-1"
+              className="focus:outline-none border-gray-400 border p-1"
             />
           </div>
           <div>
             <button
               type="submit"
-              className="border-gray-400  border-1 rounded-xl p-1.5  hover:border-gray-700 hover:cursor-pointer"
+              className="border-gray-400  border rounded-xl p-1.5  hover:border-gray-700 hover:cursor-pointer"
             >
               Submit
             </button>
