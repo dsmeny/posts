@@ -1,8 +1,19 @@
 import { useEffect, useState } from 'react'
 import PostRow from './post-row'
+import Form from './form'
+import { IoClose } from 'react-icons/io5'
 
 function PostOutPut() {
   const [posts, setPosts] = useState([])
+  const [showForm, setShowForm] = useState(true)
+
+  function hideForm() {
+    setShowForm(false)
+  }
+
+  function showFormHandler() {
+    setShowForm(true)
+  }
 
   useEffect(() => {
     async function getPosts() {
@@ -25,12 +36,27 @@ function PostOutPut() {
   return (
     <section className="flex-1 flex flex-col gap-5 p-10">
       <h2 className="text-center font-bold text-2xl">post output</h2>
-      <div>
+      <div className="relative ">
         <ul className="flex flex-col gap-5">
           {posts.map(({ id, title, body }) => (
-            <PostRow id={id} title={title} body={body} key={id} />
+            <PostRow
+              id={id}
+              title={title}
+              body={body}
+              key={id}
+              showFormHandler={showFormHandler}
+            />
           ))}
         </ul>
+        {showForm && (
+          <div className="absolute bg-amber-50 top-1/2 left-1/2 -translate-1/2 p-10 rounded-2xl">
+            <IoClose
+              className="absolute left-97 text-2xl text-gray-400"
+              onClick={hideForm}
+            />
+            <Form />
+          </div>
+        )}
       </div>
     </section>
   )
