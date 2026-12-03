@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import PostRow from './post-row'
-import data from '../data.json'
 
 function PostOutPut() {
   const [posts, setPosts] = useState([])

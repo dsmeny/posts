@@ -1,4 +1,4 @@
-import React from 'react'
+import { MdEdit } from 'react-icons/md'
 
 function PostRow({ id, title, body }) {
   return (
@@ -7,7 +7,12 @@ function PostRow({ id, title, body }) {
         <h3 className="font-semibold text-shadow-gray-800 text-[1.3rem]">
           {title}
         </h3>
-        <p>{body}</p>
+        <p>
+          {body}
+          <span className="inline-block align-text-bottom ml-1 text-shadow-gray-800 hover:text-blue-500 hover: cursor-pointer">
+            <MdEdit className="inline" />
+          </span>
+        </p>
       </li>
     </>
   )
