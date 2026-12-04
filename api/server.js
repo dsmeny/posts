@@ -23,6 +23,21 @@ app.get('/', async (req, res) => {
   }
 })
 
+app.get('/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id)
+    const result = await db.execute({
+      sql: `SELECT * FROM posts WHERE id = ?`,
+      args: [id],
+    })
+
+    res.status(200).json({ post: result.rows[0] })
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Database query failed' })
+  }
+})
+
 app.post('/', async (req, res) => {
   try {
     const { title, body } = req.body

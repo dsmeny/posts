@@ -5,13 +5,18 @@ import { IoClose } from 'react-icons/io5'
 
 function PostOutPut() {
   const [posts, setPosts] = useState([])
-  const [showForm, setShowForm] = useState(true)
+  const [showForm, setShowForm] = useState(false)
 
   function hideForm() {
     setShowForm(false)
   }
 
-  function showFormHandler() {
+  async function showFormHandler(e) {
+    const id = e.target.parentNode.parentNode.parentNode.id
+    const result = await fetch(`http://localhost:3001/${id}`)
+    const resultJson = await result.json()
+    const postData = resultJson?.post
+    const { id: postId, title, body } = postData
     setShowForm(true)
   }
 
