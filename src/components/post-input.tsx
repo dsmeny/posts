@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import Form from './form'
+import Form from './form-input'
 
 function PostInput() {
   const formRef = useRef(null)

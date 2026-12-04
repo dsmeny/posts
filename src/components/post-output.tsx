@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react'
 import PostRow from './post-row'
-import Form from './form'
+import FormInput from './form-input'
 import { IoClose } from 'react-icons/io5'
 
 function PostOutPut() {
   const [posts, setPosts] = useState([])
   const [showForm, setShowForm] = useState(false)
+  const [postData, setPostData] = useState({
+    postId: null,
+    title: null,
+    body: null,
+  })
+
+  function handleFormSubmission(e) {
+    e.preventDefault()
+  }
 
   function hideForm() {
     setShowForm(false)
@@ -16,7 +25,17 @@ function PostOutPut() {
     const result = await fetch(`http://localhost:3001/${id}`)
     const resultJson = await result.json()
     const postData = resultJson?.post
-    const { id: postId, title, body } = postData
+
+    if (postData?.id) {
+      const { id: postId, title, body } = postData
+      setPostData(() => {
+        return {
+          postId,
+          title,
+          body,
+        }
+      })
+    }
     setShowForm(true)
   }
 
@@ -55,11 +74,15 @@ function PostOutPut() {
         </ul>
         {showForm && (
           <div className="absolute bg-amber-50 top-1/2 left-1/2 -translate-1/2 p-10 rounded-2xl">
+            ``
             <IoClose
               className="absolute left-97 text-2xl text-gray-400"
               onClick={hideForm}
             />
-            <Form />
+            <FormInput
+              handleFormSubmission={handleFormSubmission}
+              postData={postData}
+            />
           </div>
         )}
       </div>

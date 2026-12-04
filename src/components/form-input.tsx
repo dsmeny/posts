@@ -1,13 +1,10 @@
-import React from 'react'
-
-function Form({ formRef, handleFormSubmission }) {
+function FormInput({ handleFormSubmission, postData }) {
   return (
     <div>
       <form
         id="post-form"
         method="post"
         onSubmit={handleFormSubmission}
-        ref={formRef}
         className="flex flex-col gap-5"
       >
         <div className="flex flex-col gap-1">
@@ -17,6 +14,7 @@ function Form({ formRef, handleFormSubmission }) {
             type="text"
             placeholder="Add a title"
             className="focus:outline-none"
+            value={postData?.title}
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -26,6 +24,7 @@ function Form({ formRef, handleFormSubmission }) {
             rows={8}
             cols={40}
             placeholder="Add a body"
+            value={postData?.body}
             className="focus:outline-none border-gray-400 border p-1"
           />
         </div>
@@ -42,4 +41,4 @@ function Form({ formRef, handleFormSubmission }) {
   )
 }
 
-export default Form
+export default FormInput
