@@ -14,6 +14,8 @@ function PostOutPut() {
 
   function handleFormSubmission(e) {
     e.preventDefault()
+
+    console.dir(e.target)
   }
 
   function hideForm() {
@@ -74,7 +76,6 @@ function PostOutPut() {
         </ul>
         {showForm && (
           <div className="absolute bg-amber-50 top-1/2 left-1/2 -translate-1/2 p-10 rounded-2xl">
-            ``
             <IoClose
               className="absolute left-97 text-2xl text-gray-400"
               onClick={hideForm}

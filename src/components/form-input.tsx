@@ -1,4 +1,13 @@
+import { useState } from 'react'
+
 function FormInput({ handleFormSubmission, postData }) {
+  const [postTitle, setPostTitle] = useState(postData?.title)
+  const [postBody, setPostBody] = useState(postData?.body)
+
+  if (!postData) {
+    return <p>loading...</p>
+  }
+
   return (
     <div>
       <form
@@ -14,7 +23,8 @@ function FormInput({ handleFormSubmission, postData }) {
             type="text"
             placeholder="Add a title"
             className="focus:outline-none"
-            value={postData?.title}
+            onChange={(e) => setPostTitle(() => e.target.value)}
+            value={postTitle}
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -24,8 +34,9 @@ function FormInput({ handleFormSubmission, postData }) {
             rows={8}
             cols={40}
             placeholder="Add a body"
-            value={postData?.body}
+            value={postBody}
             className="focus:outline-none border-gray-400 border p-1"
+            onChange={(e) => setPostBody(() => e.target.value)}
           />
         </div>
         <div>
