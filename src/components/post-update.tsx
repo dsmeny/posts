@@ -14,15 +14,21 @@ function PostUpdate() {
     body: null,
   })
 
-  function deleteHandler(e) {
-    const id = e.currentTarget.id
-
-    fetch(`${HOST}/${id}`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
+  // Now receives the id directly instead of reading it off the DOM event
+  async function deleteHandler(id) {
+    try {
+      const result = await fetch(`${HOST}/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+      if (result.ok) {
+        setPosts((prev) => prev.filter((post) => post.id !== id))
+      }
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   function handleFormSubmission(e) {
@@ -51,21 +57,15 @@ function PostUpdate() {
     setShowForm(false)
   }
 
-  async function showFormHandler(e) {
-    const id = e.target.parentNode.parentNode.parentNode.id
+  // Now receives the id directly, so it no longer breaks if the markup changes
+  async function showFormHandler(id) {
     const result = await fetch(`${HOST}/${id}`)
     const resultJson = await result.json()
     const postData = resultJson?.post
 
     if (postData?.id) {
       const { id: postId, title, body } = postData
-      setPostData(() => {
-        return {
-          postId,
-          title,
-          body,
-        }
-      })
+      setPostData({ postId, title, body })
     }
     setShowForm(true)
   }
@@ -88,11 +88,31 @@ function PostUpdate() {
     getPosts()
   }, [])
 
+  // Close the modal with Escape
+  useEffect(() => {
+    if (!showForm) return
+    function onKeyDown(e) {
+      if (e.key === 'Escape') setShowForm(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [showForm])
+
   return (
-    <section className="flex-1 flex flex-col gap-5 p-10">
-      <h2 className="text-center font-bold text-2xl">post output</h2>
-      <div className="relative ">
-        <ul className="flex flex-col gap-5">
+    <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
+      <header className="flex items-baseline justify-between border-b border-gray-200 pb-4">
+        <h2 className="text-2xl font-bold text-gray-900">Posts</h2>
+        <span className="text-sm text-gray-500">
+          {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+        </span>
+      </header>
+
+      {posts.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-gray-300 px-6 py-12 text-center text-gray-500">
+          No posts yet. Create one to see it here.
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-4">
           {posts.map(({ id, title, body }) => (
             <PostRow
               id={id}
@@ -104,19 +124,35 @@ function PostUpdate() {
             />
           ))}
         </ul>
-        {showForm && postData && (
-          <div className="absolute bg-amber-50 top-1/2 left-1/2 -translate-1/2 p-10 rounded-2xl">
-            <IoClose
-              className="absolute left-97 text-2xl text-gray-400"
+      )}
+
+      {showForm && postData && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/40 p-4 backdrop-blur-sm"
+          onClick={hideForm}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edit post"
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg rounded-2xl bg-white p-8 shadow-xl"
+          >
+            <button
+              type="button"
+              aria-label="Close"
               onClick={hideForm}
-            />
+              className="absolute right-3 top-3 inline-flex size-9 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+            >
+              <IoClose className="text-2xl" />
+            </button>
             <FormUpdate
               handleFormSubmission={handleFormSubmission}
               postData={postData}
             />
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   )
 }
