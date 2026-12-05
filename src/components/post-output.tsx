@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import PostRow from './post-row'
-import FormInput from './form-input'
+import FormOutput from './form-output'
 import { IoClose } from 'react-icons/io5'
 
 function PostOutPut() {
@@ -74,13 +74,13 @@ function PostOutPut() {
             />
           ))}
         </ul>
-        {showForm && (
+        {showForm && postData && (
           <div className="absolute bg-amber-50 top-1/2 left-1/2 -translate-1/2 p-10 rounded-2xl">
             <IoClose
               className="absolute left-97 text-2xl text-gray-400"
               onClick={hideForm}
             />
-            <FormInput
+            <FormOutput
               handleFormSubmission={handleFormSubmission}
               postData={postData}
             />

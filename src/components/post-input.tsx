@@ -3,11 +3,10 @@ import Form from './form-input'
 
 function PostInput() {
   const formRef = useRef(null)
+  const formElem = formRef.current
 
   function handleFormSubmission(e) {
     e.preventDefault()
-
-    const formElem = formRef.current
 
     const formData = new FormData(formElem)
     const title = formData.get('title')
