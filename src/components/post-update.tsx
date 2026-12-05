@@ -15,7 +15,23 @@ function PostUpdate() {
   function handleFormSubmission(e) {
     e.preventDefault()
 
-    console.dir(e.target)
+    const formElements = e.target
+    const updatedFormData = new FormData(formElements)
+    const id = formElements.id
+    const title = updatedFormData.get('title')
+    const body = updatedFormData.get('body')
+
+    if (title && body) {
+      fetch('http://localhost:3001', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ id, title, body }),
+      })
+    }
+
+    hideForm()
   }
 
   function hideForm() {

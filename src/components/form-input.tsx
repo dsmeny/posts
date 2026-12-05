@@ -1,4 +1,4 @@
-function FormInput({ formRef, handleFormSubmission }) {
+function FormInput({ handleFormSubmission }) {
   return (
     <div>
       <form
@@ -6,7 +6,6 @@ function FormInput({ formRef, handleFormSubmission }) {
         method="post"
         onSubmit={handleFormSubmission}
         className="flex flex-col gap-5"
-        ref={formRef}
       >
         <div className="flex flex-col gap-1">
           <label htmlFor="title">title</label>

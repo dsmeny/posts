@@ -4,14 +4,14 @@ function FormUpdate({ handleFormSubmission, postData }) {
   const [postTitle, setPostTitle] = useState(postData?.title)
   const [postBody, setPostBody] = useState(postData?.body)
 
-  if (!postData) {
+  if (!postData.postId) {
     return <p>loading...</p>
   }
 
   return (
     <div>
       <form
-        id="post-form"
+        id={postData.postId}
         method="post"
         onSubmit={handleFormSubmission}
         className="flex flex-col gap-5"
@@ -24,7 +24,7 @@ function FormUpdate({ handleFormSubmission, postData }) {
             placeholder="Add a title"
             className="focus:outline-none"
             onChange={(e) => setPostTitle(() => e.target.value)}
-            value={postTitle}
+            value={postTitle ?? ''}
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -34,7 +34,7 @@ function FormUpdate({ handleFormSubmission, postData }) {
             rows={8}
             cols={40}
             placeholder="Add a body"
-            value={postBody}
+            value={postBody ?? ''}
             className="focus:outline-none border-gray-400 border p-1"
             onChange={(e) => setPostBody(() => e.target.value)}
           />

@@ -55,6 +55,27 @@ app.post('/', async (req, res) => {
   }
 })
 
+app.put('/', async (req, res) => {
+  try {
+    const { id, title, body } = req.body
+    const postId = Number(id)
+
+    const result = await db.execute({
+      sql: `UPDATE posts SET title = ?, body = ? WHERE id = ? RETURNING id, title, body`,
+      args: [title, body, postId],
+    })
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Post not found' })
+    }
+
+    res.status(200).json({ message: result.rows[0] })
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Database query failed' })
+  }
+})
+
 app.listen(PORT, () => {
   console.log(`server running on port ${PORT}`)
 })
