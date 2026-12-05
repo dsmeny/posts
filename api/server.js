@@ -76,6 +76,22 @@ app.put('/', async (req, res) => {
   }
 })
 
+app.delete('/:id', async (req, res) => {
+  try {
+    const id = req.params.id
+
+    const result = await db.execute({
+      sql: `DELETE FROM posts WHERE id = ?`,
+      args: [id],
+    })
+
+    res.send(204).json({ result })
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ error: 'Database query failed' })
+  }
+})
+
 app.listen(PORT, () => {
   console.log(`server running on port ${PORT}`)
 })

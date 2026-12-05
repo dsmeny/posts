@@ -3,6 +3,8 @@ import PostRow from './post-row'
 import FormUpdate from './form-update'
 import { IoClose } from 'react-icons/io5'
 
+const HOST = 'http://localhost:3001'
+
 function PostUpdate() {
   const [posts, setPosts] = useState([])
   const [showForm, setShowForm] = useState(false)
@@ -11,6 +13,17 @@ function PostUpdate() {
     title: null,
     body: null,
   })
+
+  function deleteHandler(e) {
+    const id = e.currentTarget.id
+
+    fetch(`${HOST}/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
+  }
 
   function handleFormSubmission(e) {
     e.preventDefault()
@@ -22,7 +35,7 @@ function PostUpdate() {
     const body = updatedFormData.get('body')
 
     if (title && body) {
-      fetch('http://localhost:3001', {
+      fetch(HOST, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -40,7 +53,7 @@ function PostUpdate() {
 
   async function showFormHandler(e) {
     const id = e.target.parentNode.parentNode.parentNode.id
-    const result = await fetch(`http://localhost:3001/${id}`)
+    const result = await fetch(`${HOST}/${id}`)
     const resultJson = await result.json()
     const postData = resultJson?.post
 
@@ -60,7 +73,7 @@ function PostUpdate() {
   useEffect(() => {
     async function getPosts() {
       try {
-        const result = await fetch('http://localhost:3001')
+        const result = await fetch(HOST)
         const postData = await result.json()
         const allPosts = postData.posts
 
@@ -87,6 +100,7 @@ function PostUpdate() {
               body={body}
               key={id}
               showFormHandler={showFormHandler}
+              deleteHandler={deleteHandler}
             />
           ))}
         </ul>
