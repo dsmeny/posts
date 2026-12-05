@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import PostRow from './post-row'
-import FormOutput from './form-output'
+import FormUpdate from './form-update'
 import { IoClose } from 'react-icons/io5'
 
-function PostOutPut() {
+function PostUpdate() {
   const [posts, setPosts] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [postData, setPostData] = useState({
@@ -80,7 +80,7 @@ function PostOutPut() {
               className="absolute left-97 text-2xl text-gray-400"
               onClick={hideForm}
             />
-            <FormOutput
+            <FormUpdate
               handleFormSubmission={handleFormSubmission}
               postData={postData}
             />
@@ -91,4 +91,4 @@ function PostOutPut() {
   )
 }
 
-export default PostOutPut
+export default PostUpdate

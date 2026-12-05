@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-function FormOutput({ handleFormSubmission, postData }) {
+function FormUpdate({ handleFormSubmission, postData }) {
   const [postTitle, setPostTitle] = useState(postData?.title)
   const [postBody, setPostBody] = useState(postData?.body)
 
@@ -52,4 +52,4 @@ function FormOutput({ handleFormSubmission, postData }) {
   )
 }
 
-export default FormOutput
+export default FormUpdate
