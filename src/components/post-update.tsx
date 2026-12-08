@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import PostRow from './post-row'
 import FormUpdate from './form-update'
 import { IoClose } from 'react-icons/io5'
+import { PostProps, PostRowProps } from '../types'
 
 const HOST = 'http://localhost:3001'
 
@@ -15,7 +16,7 @@ function PostUpdate() {
   })
 
   // Now receives the id directly instead of reading it off the DOM event
-  async function deleteHandler(id: string) {
+  async function deleteHandler(id: PostProps) {
     try {
       const result = await fetch(`${HOST}/${id}`, {
         method: 'DELETE',
@@ -24,7 +25,11 @@ function PostUpdate() {
         },
       })
       if (result.ok) {
-        setPosts((prev) => prev.filter((post) => post.id !== id))
+        setPosts((prev) =>
+          prev.filter((post) => {
+            return post?.id !== id
+          }),
+        )
       }
     } catch (error) {
       console.error(error)
@@ -58,7 +63,7 @@ function PostUpdate() {
   }
 
   // Now receives the id directly, so it no longer breaks if the markup changes
-  async function showFormHandler(id) {
+  async function showFormHandler(id: PostProps) {
     const result = await fetch(`${HOST}/${id}`)
     const resultJson = await result.json()
     const postData = resultJson?.post
@@ -113,7 +118,7 @@ function PostUpdate() {
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
-          {posts.map(({ id, title, body }) => (
+          {posts.map(({ id, title, body }: PostRowProps) => (
             <PostRow
               id={id}
               title={title}
