@@ -12,5 +12,10 @@ export default defineConfig({
   ],
   server: {
     open: true,
+    // The client calls /api/... on its own origin; Vite forwards it to Express.
+    // Same-origin in dev means no CORS and no hardcoded localhost URLs.
+    proxy: {
+      '/api': 'http://localhost:3001',
+    },
   },
 })
