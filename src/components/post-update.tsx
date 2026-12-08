@@ -15,7 +15,7 @@ function PostUpdate() {
   })
 
   // Now receives the id directly instead of reading it off the DOM event
-  async function deleteHandler(id) {
+  async function deleteHandler(id: string) {
     try {
       const result = await fetch(`${HOST}/${id}`, {
         method: 'DELETE',

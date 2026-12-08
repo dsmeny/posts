@@ -1,11 +1,18 @@
 import { MdEdit } from 'react-icons/md'
 import { FaRegTrashAlt } from 'react-icons/fa'
+import type { PostRowProps } from '../types'
 
 const actionBtn =
   'inline-flex size-9 items-center justify-center rounded-lg text-gray-400 transition-colors ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500'
 
-function PostRow({ id, title, body, showFormHandler, deleteHandler }) {
+function PostRow({
+  id,
+  title,
+  body,
+  showFormHandler,
+  deleteHandler,
+}: PostRowProps) {
   return (
     <li className="group rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between gap-4">
