@@ -26,3 +26,7 @@ dist-ssr
 # Secrets
 .env
 .env.*
+
+# Local SQLite database (when TURSO_DATABASE_URL is a file: URL)
+*.db
+*.db-*
