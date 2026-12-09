@@ -9,7 +9,8 @@ import { PostCard } from './post-card'
 
 interface PostListProps {
   page: number
-  onPageChange: (page: number) => void
+  /** `replace` swaps the current history entry instead of adding one. */
+  onPageChange: (page: number, options?: { replace?: boolean }) => void
 }
 
 export function PostList({ page, onPageChange }: PostListProps) {
@@ -21,7 +22,10 @@ export function PostList({ page, onPageChange }: PostListProps) {
   function handleDelete(id: number) {
     deletePost.mutate(id)
     // Deleting the only post on the last page would leave you on an empty page.
-    if (data?.posts.length === 1 && page > 1) onPageChange(page - 1)
+    // Replace (not push) so Back doesn't return you to that now-empty page.
+    if (data?.posts.length === 1 && page > 1) {
+      onPageChange(page - 1, { replace: true })
+    }
   }
 
   return (
