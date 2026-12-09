@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { LuPencil, LuTrash2 } from 'react-icons/lu'
 import type { Post } from '../../shared/post.ts'
 import { fullDate, parseTimestamp, timeAgo } from '../lib/format'
@@ -19,7 +20,15 @@ export function PostCard({ post, onEdit, onDelete }: PostCardProps) {
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-lg leading-snug font-semibold break-words text-gray-900">
-            {post.title}
+            {/* Hovering this starts the detail page's loader (defaultPreload: 'intent'),
+                so by the time you click, the post is usually already cached. */}
+            <Link
+              to="/posts/$postId"
+              params={{ postId: post.id }}
+              className="rounded-sm decoration-indigo-300 decoration-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+            >
+              {post.title}
+            </Link>
           </h3>
           <time
             dateTime={created.toISOString()}
@@ -51,7 +60,8 @@ export function PostCard({ post, onEdit, onDelete }: PostCardProps) {
         )}
       </div>
 
-      <p className="mt-3 max-w-prose leading-relaxed break-words whitespace-pre-line text-gray-600">
+      {/* Long posts are clipped in the list; the full text is on the post's page. */}
+      <p className="mt-3 line-clamp-3 max-w-prose leading-relaxed break-words whitespace-pre-line text-gray-600">
         {post.body}
       </p>
 

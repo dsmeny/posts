@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import {
   keepPreviousData,
   queryOptions,
@@ -7,42 +6,41 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { postsApi } from '../lib/api'
-import type { PostPage } from '../../shared/post.ts'
+import type { Post, PostPage } from '../../shared/post.ts'
 
-// Every page gets its own cache entry: ['posts', 'list', 1], ['posts', 'list', 2]…
-// Mutations target the common prefix ['posts', 'list'] to touch all of them.
+// Every page gets its own cache entry:  ['posts', 'list', 1], ['posts', 'list', 2]…
+// and every single post gets one too:   ['posts', 'detail', 7]
+// Mutations target a prefix like ['posts', 'list'] to touch a whole group.
 export const postKeys = {
   all: ['posts'] as const,
   lists: () => [...postKeys.all, 'list'] as const,
   list: (page: number) => [...postKeys.lists(), page] as const,
+  detail: (id: number) => [...postKeys.all, 'detail', id] as const,
 }
 
-/** Key + fetcher in one place, shared by useQuery and prefetchQuery. */
-const postsPageQuery = (page: number) =>
+// Key + fetcher bundled together. Components pass these to useQuery, and the
+// router's loaders pass the very same objects to prefetchQuery/ensureQueryData,
+// so both always agree on where the data lives in the cache.
+export const postsPageQuery = (page: number) =>
   queryOptions({
     queryKey: postKeys.list(page),
     queryFn: () => postsApi.list(page),
   })
 
-export function usePosts(page: number) {
-  const queryClient = useQueryClient()
+export const postQuery = (id: number) =>
+  queryOptions({
+    queryKey: postKeys.detail(id),
+    queryFn: () => postsApi.get(id),
+  })
 
-  const query = useQuery({
+export function usePosts(page: number) {
+  return useQuery({
     ...postsPageQuery(page),
     // When `page` changes, the new key has no data yet. Instead of dropping
     // back to a loading skeleton, keep showing the previous page until the
     // new one arrives. `isPlaceholderData` is true during that gap.
     placeholderData: keepPreviousData,
   })
-
-  // Fetch the next page in the background so clicking "Next" is instant.
-  const hasNextPage =
-    !query.isPlaceholderData && !!query.data && page < query.data.totalPages
-  useEffect(() => {
-    if (hasNextPage) queryClient.prefetchQuery(postsPageQuery(page + 1))
-  }, [hasNextPage, page, queryClient])
-
-  return query
 }
 
 /**
@@ -60,13 +58,17 @@ export function useCreatePost() {
   })
 }
 
-/** Update: the post stays in the same slot, so patch it in place on whichever page has it. */
+/**
+ * Update: the post stays in the same slot, so patch it in place — on whichever
+ * page has it, and in its own detail entry.
+ */
 export function useUpdatePost() {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: postsApi.update,
     onSuccess: (updated) => {
+      queryClient.setQueryData<Post>(postKeys.detail(updated.id), updated)
       queryClient.setQueriesData<PostPage>({ queryKey: postKeys.lists() }, (old) =>
         old && {
           ...old,
@@ -81,6 +83,10 @@ export function useUpdatePost() {
  * Delete, optimistically: remove the post from every cached page right away,
  * restore the snapshots if the server says no, then refetch either way (which
  * also pulls the next post up from the following page to fill the gap).
+ *
+ * The post's detail entry is left alone here: if the detail page is still on
+ * screen, clearing it would make that page refetch a post that no longer
+ * exists. The detail page clears it itself after navigating away.
  */
 export function useDeletePost() {
   const queryClient = useQueryClient()

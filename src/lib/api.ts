@@ -41,6 +41,8 @@ export const postsApi = {
   list: (page: number) =>
     request<PostPage>(`/posts?${new URLSearchParams({ page: String(page) })}`),
 
+  get: (id: number) => request<Post>(`/posts/${id}`),
+
   create: (input: PostInput) =>
     request<Post>('/posts', { method: 'POST', body: JSON.stringify(input) }),
 

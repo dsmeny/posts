@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu'
 import { pageBounds, pageRange } from '../lib/pagination'
 
@@ -6,26 +8,50 @@ interface PaginationProps {
   totalPages: number
   limit: number
   total: number
-  onPageChange: (page: number) => void
   /** True while the requested page is still loading (keepPreviousData is showing the old one). */
   isLoadingPage: boolean
 }
 
 const base =
   'inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm font-medium transition-colors ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ' +
-  'disabled:cursor-not-allowed disabled:opacity-40'
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500'
 const idle = 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
 const current = 'bg-indigo-600 text-white shadow-sm'
 
-export function Pagination({
+/**
+ * Real links, not buttons: each one has an href (so middle-click / "copy link"
+ * work), and hovering one runs the "/" loader for that page, which starts the
+ * fetch before you click.
+ */
+function PageLink({
   page,
-  totalPages,
-  limit,
-  total,
-  onPageChange,
-  isLoadingPage,
-}: PaginationProps) {
+  disabled = false,
+  className,
+  children,
+  ...aria
+}: {
+  page: number
+  disabled?: boolean
+  className: string
+  children: ReactNode
+  'aria-label': string
+  'aria-current'?: 'page'
+}) {
+  if (disabled) {
+    return (
+      <span aria-disabled="true" aria-label={aria['aria-label']} className={`${className} opacity-40`}>
+        {children}
+      </span>
+    )
+  }
+  return (
+    <Link to="/" search={{ page }} className={className} {...aria}>
+      {children}
+    </Link>
+  )
+}
+
+export function Pagination({ page, totalPages, limit, total, isLoadingPage }: PaginationProps) {
   const { first, last } = pageBounds(page, limit, total)
 
   return (
@@ -39,15 +65,14 @@ export function Pagination({
       </p>
 
       <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => onPageChange(page - 1)}
+        <PageLink
+          page={page - 1}
           disabled={page <= 1}
           aria-label="Previous page"
           className={`${base} ${idle}`}
         >
           <LuChevronLeft className="size-4" />
-        </button>
+        </PageLink>
 
         {pageRange(page, totalPages).map((item, i) =>
           item === 'gap' ? (
@@ -55,22 +80,20 @@ export function Pagination({
               …
             </span>
           ) : (
-            <button
+            <PageLink
               key={item}
-              type="button"
-              onClick={() => onPageChange(item)}
-              aria-current={item === page ? 'page' : undefined}
+              page={item}
               aria-label={`Page ${item}`}
+              aria-current={item === page ? 'page' : undefined}
               className={`${base} tabular-nums ${item === page ? current : idle}`}
             >
               {item}
-            </button>
+            </PageLink>
           ),
         )}
 
-        <button
-          type="button"
-          onClick={() => onPageChange(page + 1)}
+        <PageLink
+          page={page + 1}
           // While the next page is still loading we don't know yet whether
           // there's one after it, so hold "Next" until it arrives.
           disabled={isLoadingPage || page >= totalPages}
@@ -78,7 +101,7 @@ export function Pagination({
           className={`${base} ${idle}`}
         >
           <LuChevronRight className="size-4" />
-        </button>
+        </PageLink>
       </div>
     </nav>
   )

@@ -98,7 +98,6 @@ export function PostList({ page, onPageChange }: PostListProps) {
               totalPages={data.totalPages}
               limit={data.limit}
               total={data.total}
-              onPageChange={onPageChange}
               isLoadingPage={isPlaceholderData}
             />
           )}
