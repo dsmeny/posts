@@ -1,4 +1,10 @@
-import { useId, useState, type FormEvent } from 'react'
+import {
+  useId,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
 import { z } from 'zod'
 import {
   BODY_MAX,
@@ -9,7 +15,8 @@ import {
 import { ApiError } from '../lib/api'
 import { Button } from './button'
 
-type FieldErrors = Partial<Record<keyof PostInput, string[]>>
+type FieldName = keyof PostInput
+type FieldErrors = Partial<Record<FieldName, string[]>>
 
 interface PostFormProps {
   initialValues?: PostInput
@@ -26,11 +33,52 @@ interface PostFormProps {
 
 const EMPTY: PostInput = { title: '', body: '' }
 
-const inputBase =
+const controlBase =
   'w-full rounded-lg border bg-white px-3 py-2 text-gray-900 placeholder:text-gray-400 ' +
   'transition-colors focus:outline-none focus:ring-3 '
-const inputOk = 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500/20'
-const inputBad = 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
+const controlOk = 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500/20'
+const controlBad = 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
+
+/** The error message's id, so the control can point at it with aria-describedby. */
+const errorId = (controlId: string) => `${controlId}-error`
+
+interface FieldProps {
+  /** The id of the control passed as `children`. */
+  id: string
+  label: string
+  error?: string
+  /** Shown opposite the label, e.g. a character count. */
+  hint?: ReactNode
+  children: ReactNode
+}
+
+/** A label, its control, and the control's error message. */
+function Field({ id, label, error, hint, children }: FieldProps) {
+  const labelElement = (
+    <label htmlFor={id} className="text-sm font-medium text-gray-700">
+      {label}
+    </label>
+  )
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      {hint ? (
+        <div className="flex items-baseline justify-between">
+          {labelElement}
+          {hint}
+        </div>
+      ) : (
+        labelElement
+      )}
+      {children}
+      {error && (
+        <p id={errorId(id)} className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
 
 export function PostForm({
   initialValues = EMPTY,
@@ -52,10 +100,31 @@ export function PostForm({
   const fieldErrors: FieldErrors = { ...serverFields, ...clientErrors }
   const generalError = error && !serverFields ? error.message : null
 
-  function update(field: keyof PostInput, value: string) {
-    setValues((v) => ({ ...v, [field]: value }))
+  function update(name: FieldName, value: string) {
+    setValues((v) => ({ ...v, [name]: value }))
     // Clear a field's error as soon as the user starts fixing it.
-    if (clientErrors[field]) setClientErrors((e) => ({ ...e, [field]: undefined }))
+    if (clientErrors[name]) setClientErrors((e) => ({ ...e, [name]: undefined }))
+  }
+
+  /** Everything a field needs that follows from its name: ids, value, error wiring. */
+  function field(name: FieldName) {
+    const controlId = `${id}-${name}`
+    const error = fieldErrors[name]?.[0]
+
+    return {
+      id: controlId,
+      error,
+      control: {
+        id: controlId,
+        name,
+        value: values[name],
+        onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+          update(name, e.target.value),
+        'aria-invalid': !!error,
+        'aria-describedby': error ? errorId(controlId) : undefined,
+        className: controlBase + (error ? controlBad : controlOk),
+      },
+    }
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -76,65 +145,42 @@ export function PostForm({
     }
   }
 
-  const titleError = fieldErrors.title?.[0]
-  const bodyError = fieldErrors.body?.[0]
+  const title = field('title')
+  const body = field('body')
   const nearBodyLimit = values.body.length > BODY_MAX * 0.9
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-title`} className="text-sm font-medium text-gray-700">
-          Title
-        </label>
+      <Field id={title.id} label="Title" error={title.error}>
         <input
-          id={`${id}-title`}
-          name="title"
+          {...title.control}
           type="text"
           autoComplete="off"
           maxLength={TITLE_MAX}
           placeholder="What's it about?"
-          value={values.title}
-          onChange={(e) => update('title', e.target.value)}
-          aria-invalid={!!titleError}
-          aria-describedby={titleError ? `${id}-title-error` : undefined}
-          className={inputBase + (titleError ? inputBad : inputOk)}
         />
-        {titleError && (
-          <p id={`${id}-title-error`} className="text-sm text-red-600">
-            {titleError}
-          </p>
-        )}
-      </div>
+      </Field>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-baseline justify-between">
-          <label htmlFor={`${id}-body`} className="text-sm font-medium text-gray-700">
-            Body
-          </label>
+      <Field
+        id={body.id}
+        label="Body"
+        error={body.error}
+        hint={
           <span
             className={`text-xs tabular-nums ${nearBodyLimit ? 'text-amber-600' : 'text-gray-400'}`}
           >
             {values.body.length.toLocaleString()} / {BODY_MAX.toLocaleString()}
           </span>
-        </div>
+        }
+      >
         <textarea
-          id={`${id}-body`}
-          name="body"
+          {...body.control}
           rows={7}
           maxLength={BODY_MAX}
           placeholder="Write something…"
-          value={values.body}
-          onChange={(e) => update('body', e.target.value)}
-          aria-invalid={!!bodyError}
-          aria-describedby={bodyError ? `${id}-body-error` : undefined}
-          className={`${inputBase} resize-y leading-relaxed ${bodyError ? inputBad : inputOk}`}
+          className={`${body.control.className} resize-y leading-relaxed`}
         />
-        {bodyError && (
-          <p id={`${id}-body-error`} className="text-sm text-red-600">
-            {bodyError}
-          </p>
-        )}
-      </div>
+      </Field>
 
       {generalError && (
         <p
